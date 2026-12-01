@@ -63,25 +63,13 @@ jobs:
           path: antatime-server
           persist-credentials: false
 
-      # Das App-Repo ist privat: GITHUB_TOKEN reicht dafür nicht. Secret
-      # APP_REPO_TOKEN = Fine-grained Personal Access Token mit
-      # „Contents: Read-only“ für lotterfriends/antatime.
-      - name: Zugriff auf das App-Repo prüfen
-        env:
-          APP_REPO_TOKEN: ${{ secrets.APP_REPO_TOKEN }}
-        run: |
-          if [ -z "$APP_REPO_TOKEN" ]; then
-            echo "::error::Secret APP_REPO_TOKEN fehlt (Lesezugriff auf $APP_REPOSITORY), siehe Kommentar im Workflow."
-            exit 1
-          fi
+      # Das App-Repo ist öffentlich: Der GITHUB_TOKEN des Workflows reicht zum
+      # Lesen, ein eigenes Token ist nicht nötig.
       - uses: actions/checkout@v5
         with:
           repository: ${{ env.APP_REPOSITORY }}
           ref: ${{ inputs.app_ref || 'main' }}
-          token: ${{ secrets.APP_REPO_TOKEN }}
           path: antatime-app
-          # Token nicht in antatime-app/.git/config ablegen: Die folgenden
-          # Schritte (Flutter-Action, pub get, npm ci) brauchen ihn nicht.
           persist-credentials: false
 
       - uses: subosito/flutter-action@v2
